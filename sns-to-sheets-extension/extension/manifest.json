@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "SNS to Sheets",
+  "version": "1.0.0",
+  "description": "SNS のいい投稿をワンクリックで Google スプレッドシートに保存します。",
+  "permissions": ["storage", "contextMenus"],
+  "host_permissions": [
+    "https://script.google.com/*",
+    "https://script.googleusercontent.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "SNS to Sheets の設定"
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*",
+        "https://bsky.app/*"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
