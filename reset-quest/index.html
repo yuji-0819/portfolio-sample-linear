@@ -9,7 +9,7 @@
    COLOUR warm paper ground, sumi ink, vermilion (stakes, boss), indigo (vision, progress), ochre for XP
    TYPE Dela Gothic One display + Zen Kaku Gothic New text
    LAYOUT laptop: rings left, quests + one-tap question right; phone: title, rings, quests stacked */
-:root{color-scheme:light dark;--bg:light-dark(#fbf6ec,#15131a);--ink:light-dark(#1b1a1f,#f1ece2);--paper:light-dark(#fffdf8,#1f1c26);--line:light-dark(#e2d7c2,#3a3544);--muted:light-dark(#6c6558,#a8a094);--red:light-dark(#d93d22,#ff6a4d);--ai:light-dark(#24357a,#93a5ff);--gold:light-dark(#b07a0c,#e9b04a)}
+:root{color-scheme:light dark;--boss:light-dark(#3a4fa8,#6f82e6);--bg:light-dark(#fbf6ec,#15131a);--ink:light-dark(#1b1a1f,#f1ece2);--paper:light-dark(#fffdf8,#1f1c26);--line:light-dark(#e2d7c2,#3a3544);--muted:light-dark(#6c6558,#a8a094);--red:light-dark(#d93d22,#ff6a4d);--ai:light-dark(#24357a,#93a5ff);--gold:light-dark(#b07a0c,#e9b04a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;margin:0}
@@ -111,6 +111,32 @@ details.deep summary{cursor:pointer;font:400 22px "Dela Gothic One",sans-serif}
 .win button.b{background:#fff;color:var(--red);border-color:#fff}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
+.scene{background:color-mix(in srgb,var(--red) 9%,var(--paper));border:1px solid var(--line);border-radius:18px;padding:20px 18px 18px;text-align:center}
+.bname{font:400 clamp(20px,2.6vw,26px)/1.25 "Dela Gothic One",sans-serif;overflow-wrap:anywhere}
+.bname span{display:block;font:700 13px "Zen Kaku Gothic New",sans-serif;color:var(--red);margin-bottom:2px}
+.monwrap{position:relative;width:min(100%,380px);margin:4px auto 0}
+.monwrap svg{display:block;width:100%;height:auto}
+.monwrap.hit svg{animation:shake .45s}
+.monwrap.heal svg{animation:bob .4s}
+@keyframes shake{0%,100%{transform:none;filter:none}15%{transform:translateX(-10px) rotate(-3deg);filter:brightness(1.8)}35%{transform:translateX(9px) rotate(2deg)}55%{transform:translateX(-6px)}75%{transform:translateX(3px)}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.dmg{position:absolute;left:50%;top:18%;font:400 44px "Dela Gothic One",sans-serif;color:var(--red);transform:translateX(-50%);animation:up .9s forwards;pointer-events:none}
+@keyframes up{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-60px)}}
+.hp{height:16px;border-radius:9px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;max-width:380px;margin:6px auto 0;border:2px solid var(--ink)}
+.hp i{display:block;height:100%;background:var(--red);transition:width .5s}
+.hpn{font-size:14px;font-weight:700;margin-top:6px}
+.goals{display:grid;gap:4px;margin-top:16px;text-align:left;border-top:1px solid var(--line);padding-top:12px}
+.goals p{display:flex;gap:10px;font-size:15px}
+.goals b{flex:none}
+.me{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted);font-weight:700}
+.me b{font:400 20px "Dela Gothic One",sans-serif;color:var(--ink);white-space:nowrap}
+.me .xp{flex:1;margin:0;height:10px}
+.me span{white-space:nowrap}
+.later{margin-top:16px;color:var(--muted);font-weight:700;font-size:15px}
+.qbtn{min-height:62px;font-size:17px}
+@media(max-width:700px){nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--paper);border-top:1px solid var(--line);padding:6px max(16px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,1fr);gap:6px}nav a{justify-content:center;border:0;border-radius:12px;font-size:15px}body{padding-bottom:76px}.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:700px){.scene{padding:14px 14px 12px}.monwrap{width:min(56%,200px)}.goals{margin-top:10px;padding-top:8px}.goals p{font-size:14px}header{padding-block:16px 6px}}
+@media(prefers-reduced-motion:reduce){.monwrap svg,.dmg{animation:none!important}.dmg{display:none}}
 @media(max-width:900px){.home,.cols,.set{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}nav a{padding:8px 13px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -120,11 +146,11 @@ details.deep summary{cursor:pointer;font:400 22px "Dela Gothic One",sans-serif}
   <header>
     <div>
       <h1>リセット・クエスト</h1>
-      <p class="sub">書かなくていい。タップで今日をプレイする。 <span class="tag" id="mode">このブラウザに保存</span></p>
+      <p class="sub">やることをタップすると、ボスにダメージ。 <span class="tag" id="mode">このブラウザに保存</span></p>
     </div>
     <nav id="nav">
       <a href="#home">今日</a>
-      <a href="#log">ログ</a>
+      <a href="#log">記録</a>
       <a href="#set">設定</a>
     </nav>
   </header>
@@ -150,7 +176,7 @@ const WIZ=[
  {k:'vision',h:'3年後、どんな自分でいたい？',hint:'現実的かどうかは気にしない。あとで何度でも変えられる。',ex:['好きなことで稼いでいる','時間を自由に使えている','体が引き締まっている','自信を持って人と話せる','自分の作品を出し続けている']},
  {k:'month',h:'今月倒すボスは？',hint:'1ヶ月でできる、ひとつの具体的なこと。',ex:['アプリを1本公開する','3kg減らす','本を4冊読む','副業で初収益を出す','毎日発信を30日続ける']},
  {k:'levers',h:'毎日のクエストを選ぶ',hint:'2〜3個がおすすめ。なりたい自分なら普通にやること。',multi:1,ex:['朝30分だけ作業','散歩20分','筋トレ10分','SNSは夜だけ','23時に寝る','本を10ページ','1つ発信する']}];
-let wstep=0,wdraft=null;
+let wstep=0,wdraft=null,wlock=0;
 
 /* ---- 1日の問い（すべてタップで答える） ---- */
 const ASKS=[
@@ -213,76 +239,62 @@ function renderWizard(){const s=WIZ[wstep],v=wdraft[s.k]||'';const picked=s.mult
   ${s.multi?`<form class="row" id="w-add" style="margin-top:12px"><input type="text" id="w-new" placeholder="自分で追加（任意）" autocomplete="off"><button class="b ghost">追加</button></form>`:''}
   <div class="nav"><button class="b link" id="w-back" ${wstep?'':'hidden'}>戻る</button><span style="flex:1"></span>${s.multi?'':'<button class="b link" id="w-skip">あとで</button>'}<button class="b" id="w-next">${wstep===WIZ.length-1?'はじめる':'次へ'}</button></div></div>`}
 function wizClick(t){const s=WIZ[wstep];
- if(t.dataset.ex!=null){const x=t.dataset.ex;if(s.multi){let a=String(wdraft[s.k]||'').split('\n').filter(Boolean);a=a.includes(x)?a.filter(y=>y!==x):[...a,x];wdraft[s.k]=a.join('\n')}else{wdraft[s.k]=x}renderWizard();return}
+ if(t.dataset.ex!=null){const x=t.dataset.ex;if(s.multi){let a=String(wdraft[s.k]||'').split('\n').filter(Boolean);a=a.includes(x)?a.filter(y=>y!==x):[...a,x];wdraft[s.k]=a.join('\n')}else{if(wlock)return;wlock=1;wdraft[s.k]=x;renderWizard();setTimeout(()=>{wlock=0;wizNext()},280);return}renderWizard();return}
  if(t.id==='w-back'){wstep--;renderWizard();return}
  if(t.id==='w-skip')wdraft[s.k]='';
- if(t.id==='w-skip'||t.id==='w-next'){if(wstep<WIZ.length-1){wstep++;renderWizard();return}
+ if(t.id==='w-skip'||t.id==='w-next')wizNext()}
+function wizNext(){if(wstep<WIZ.length-1){wstep++;renderWizard();return}
   Object.assign(S.sheet,wdraft,{setup:true,bossStart:today(),bossHP:S.sheet.bossHP||40});save('sheet',1);
-  const d=day();d.quests=levers().map(x=>({t:x,done:false}));d.seeded=true;saveDay();toast('ゲーム開始');renderHome()}}
+  const d=day();d.quests=levers().map(x=>({t:x,done:false}));d.seeded=true;saveDay();toast('ゲーム開始');renderHome()}
 
 /* ---- 今日 ---- */
-let askSel=null;
 function nowAsk(){const m=new Date().getHours()*60+new Date().getMinutes();let a=ASKS[0];for(const x of ASKS)if(x.from<=m)a=x;return a}
+function nextAsk(){const m=new Date().getHours()*60+new Date().getMinutes();return ASKS.find(x=>x.from>m)}
+function bossSvg(sc){const f=sc.hp/sc.max,dead=sc.hp===0,low=!dead&&f<=.3;
+ const eye=(x)=>dead?`<path d="M${x-11} 104l22 22M${x+11} 104l-22 22" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>`:`<circle cx="${x}" cy="115" r="17" fill="#fff"/><circle cx="${x+(low?-4:3)}" cy="${low?119:117}" r="8" fill="#16151c"/><circle cx="${x+(low?-1:6)}" cy="${low?115:113}" r="2.6" fill="#fff"/>`;
+ return`<svg viewBox="0 0 300 236" role="img" aria-label="今月のボス">
+ <ellipse cx="150" cy="220" rx="${70+20*f}" ry="11" fill="var(--ink)" opacity=".13"/>
+ <g class="mon" opacity="${dead?.45:1}">
+  <path d="M96 72 82 22 122 60Z" fill="var(--red)"/><path d="M204 72 218 22 178 60Z" fill="var(--red)"/>
+  <path d="M60 204C48 122 80 56 150 56s102 66 90 148q-15-9-30 0-15-9-30 0-15-9-30 0-15-9-30 0-15-9-30 0-15-9-30 0Z" fill="var(--boss)"/>
+  <path d="M104 196c-4-46 16-74 46-74s50 28 46 74z" fill="#fff" opacity=".12"/>
+  <path d="M78 128c4-30 22-52 50-60" stroke="#fff" opacity=".28" stroke-width="7" fill="none" stroke-linecap="round"/>
+  ${eye(122)}${eye(178)}
+  ${dead?'':`<path d="M98 ${low?96:90}l36 ${low?4:12}M202 ${low?96:90}l-36 ${low?4:12}" stroke="#16151c" stroke-width="7" stroke-linecap="round"/>`}
+  ${dead?'<path d="M124 162h52" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>':`<path d="M116 150q34 ${low?6:26} 68 0z" fill="#16151c"/><path d="M126 151l6 9 6-8M162 152l6 8 6-9" fill="#fff"/>`}
+  ${low?'<path d="M222 82c6 10 9 16 9 21a9 9 0 0 1-18 0c0-5 3-11 9-21z" fill="#bfe6ff" stroke="#16151c" stroke-width="2"/>':''}
+ </g></svg>`}
 function renderHome(){if(!isSetup()){wdraft=wdraft||{};renderWizard();return}
- const d=ensureToday(),sc=score(),n=d.quests.filter(x=>x.done).length,a=ASKS.find(x=>x.id===askSel)||nowAsk(),ans=d.ping[a.id];
+ const d=ensureToday(),sc=score(),n=d.quests.filter(x=>x.done).length,all=d.quests.length>0&&n===d.quests.length,a=nowAsk(),ans=d.ping[a.id],nx=nextAsk();
+ const boss=firstLine(S.sheet.month,30)||'今月のボス';
  $('#v-home').innerHTML=`<div class="home">
-  <div><div class="fig" id="rings"></div></div>
+  <div class="scene">
+   <p class="bname"><span>今月のボス</span>${esc(boss)}</p>
+   <div class="monwrap" id="mon">${bossSvg(sc)}</div>
+   <div class="hp"><i style="width:${sc.hp/sc.max*100}%"></i></div>
+   <p class="hpn">${sc.hp===0?'撃破！':'HP '+sc.hp+' / '+sc.max+'　クエスト1つで1ダメージ'}</p>
+   ${sc.hp===0?'<p style="margin-top:10px"><button class="b" id="nextboss">次のボスを決める</button></p>':''}
+   <div class="goals">${S.sheet.vision?`<p><b style="color:var(--ai)">勝ち</b>${esc(firstLine(S.sheet.vision,40))}</p>`:''}${S.sheet.anti?`<p><b style="color:var(--red)">負け</b>${esc(firstLine(S.sheet.anti,40))}</p>`:''}</div>
+  </div>
   <div>
-   <div class="stats">
-    <div class="stat"><b>Lv ${sc.lv}</b><span>${sc.into}/150 XP</span><div class="xp"><i style="width:${sc.into/150*100}%"></i></div></div>
-    <div class="stat"><b>${sc.streak}日</b><span>連続クリア</span></div>
-    <div class="stat"><b style="color:var(--red)">${sc.hp}</b><span>ボスHP</span></div>
-    <div class="stat"><b>${sc.xp}</b><span>累計XP</span></div>
-   </div>
-   <div class="panel">
-    <h2>今日のクエスト</h2>
-    <p class="note">タップで完了。1つ10XP、全部で+20XP。ボスにダメージ。</p>
-    <ul class="quests">${d.quests.map((q,i)=>`<li><button class="qbtn" data-i="${i}" aria-pressed="${q.done}"><i>${q.done?'✓':''}</i><span>${esc(q.t)}</span></button><button class="x" data-del="${i}" aria-label="今日だけ外す">×</button></li>`).join('')||'<li class="note">クエストがありません。設定で選べます。</li>'}</ul>
-    ${!d.quests.length&&levers().length?'<p style="margin-top:8px"><button class="b ghost" id="refill">今日のクエストを出す</button></p>':''}
-    ${sc.hp===0?`<div class="win"><b>ボス撃破！ ${esc(firstLine(S.sheet.month,24))}</b><button class="b" id="nextboss">次のボスへ</button></div>`:''}
-    <div class="ask"><p class="lbl">${a.t==='朝'?'朝の儀式':a.t+' の問い'} · 答えると+5XP</p><p class="q">${esc(a.q())}</p>
-     ${a.scale?`<div class="scale">${[1,2,3,4,5].map(v=>`<button class="chip" data-ans="${v}" aria-pressed="${String(ans)===String(v)}">${v}</button>`).join('')}</div><div class="ends"><span>死んでた</span><span>生きてた</span></div>`
-      :`<div class="chips">${a.opts.map(o=>`<button class="chip" data-ans="${esc(o)}" aria-pressed="${ans===o}">${esc(o)}</button>`).join('')}</div>`}
-     <div class="dots">${ASKS.map(x=>`<button data-sel="${x.id}" class="${d.ping[x.id]?'ok':''} ${x===a?'cur':''}" aria-label="${x.t}の問い">${x.t}</button>`).join('')}</div>
-    </div>
-   </div>
-  </div></div>`;
- drawRings()}
+   <div class="me"><b>Lv ${sc.lv}</b><div class="xp" title="次のレベルまで ${150-sc.into}XP"><i style="width:${sc.into/150*100}%"></i></div><span>${sc.streak?sc.streak+'日連続':'今日から連続記録'}</span></div>
+   <h2 style="margin-top:16px">${all?'今日はクリア！':'今日やること'}</h2>
+   <p class="note">${all?'ボスに'+n+'ダメージ。明日もこの調子で。':'終わったらタップ。'}</p>
+   <ul class="quests">${d.quests.map((q,i)=>`<li><button class="qbtn" data-i="${i}" aria-pressed="${q.done}"><i>${q.done?'✓':''}</i><span>${esc(q.t)}</span></button></li>`).join('')||`<li><a class="qbtn" href="#set" style="text-decoration:none">＋ 毎日やることを選ぶ</a></li>`}</ul>
+   ${!d.quests.length&&levers().length?'<p style="margin-top:8px"><button class="b ghost" id="refill">今日のクエストを出す</button></p>':''}
+   ${ans?`<p class="later">${nx?'次の問いは '+nx.t:'今日の問いはおしまい。おつかれさま。'}</p>`:`<div class="ask"><p class="lbl">${a.t==='朝'?'朝のひとこと':a.t+' の問い'}</p><p class="q">${esc(a.q())}</p>
+     ${a.scale?`<div class="scale">${[1,2,3,4,5].map(v=>`<button class="chip" data-ans="${v}">${v}</button>`).join('')}</div><div class="ends"><span>死んでた</span><span>生きてた</span></div>`
+      :`<div class="chips">${a.opts.map(o=>`<button class="chip" data-ans="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}</div>`}
+  </div></div>`}
+function hitBoss(dmg){const m=$('#mon');if(!m)return;m.classList.add(dmg>0?'hit':'heal');const f=document.createElement('span');f.className='dmg';f.textContent=dmg>0?'-'+dmg:'+1';if(dmg<0)f.style.color='var(--ai)';m.appendChild(f)}
 $('#v-home').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if($('.wiz')){wizClick(t);return}
- if(t.dataset.i!=null){const d=day(),q=d.quests[t.dataset.i];q.done=!q.done;saveDay();if(q.done)toast(d.quests.length>1&&d.quests.every(x=>x.done)?'全クリア！ +30 XP':'+10 XP');renderHome()}
- else if(t.dataset.del!=null){const d=day();d.quests.splice(+t.dataset.del,1);d.seeded=true;saveDay();renderHome()}
- else if(t.dataset.ans!=null){const a=ASKS.find(x=>x.id===askSel)||nowAsk(),d=day(),had=d.ping[a.id];d.ping[a.id]=had===t.dataset.ans?'':t.dataset.ans;saveDay();if(!had&&d.ping[a.id])toast('+5 XP');renderHome()}
- else if(t.dataset.sel){askSel=t.dataset.sel;renderHome()}
+ if(t.dataset.i!=null){const d=day(),q=d.quests[t.dataset.i];q.done=!q.done;saveDay();renderHome();hitBoss(q.done?1:-1);
+  if(q.done)toast(d.quests.length>1&&d.quests.every(x=>x.done)?'全部クリア！ +30 XP':'+10 XP')}
+ else if(t.dataset.ans!=null){day().ping[nowAsk().id]=t.dataset.ans;saveDay();toast('+5 XP');renderHome()}
  else if(t.id==='refill'){const d=day();d.quests=levers().map(x=>({t:x,done:false}));d.seeded=true;saveDay();renderHome()}
- else if(t.id==='nextboss'){S.sheet.bossStart=ymd(new Date(Date.now()+864e5));S.sheet.month='';save('sheet',1);location.hash='#set';toast('次のボスを決めよう')}});
+ else if(t.id==='nextboss'){S.sheet.bossStart=ymd(new Date(Date.now()+864e5));S.sheet.month='';save('sheet',1);location.hash='#set';setTimeout(()=>$('#f-month')?.focus(),50);toast('次のボスを決めよう')}});
 $('#v-home').addEventListener('input',e=>{if(e.target.id==='w-in'){wdraft[WIZ[wstep].k]=e.target.value;document.querySelectorAll('.wiz .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.ex===e.target.value))}});
 $('#v-home').addEventListener('submit',e=>{e.preventDefault();const v=$('#w-new').value.trim();if(!v)return;const k=WIZ[wstep].k,a=String(wdraft[k]||'').split('\n').filter(Boolean);if(!a.includes(v))a.push(v);wdraft[k]=a.join('\n');renderWizard();$('#w-new').focus()});
-
-let ro=null;
-function drawRings(){const box=$('#rings');if(!box)return;const draw=()=>{const W=box.clientWidth,H=box.clientHeight;if(!W)return;
- const cx=W/2,cy=H/2,R=Math.min(W,H)/2-4,r0=R*.38,bw=(R-r0)/3,fs=Math.max(13,Math.min(16,bw*.3));
- const d=day(),q=d.quests,n=q.filter(x=>x.done).length,sc=score();
- const bands=[
-  {k:'anti',n:'負けたら',f:'color-mix(in srgb,var(--red) 20%,var(--paper))',ink:'var(--red)'},
-  {k:'vision',n:'勝利条件',f:'color-mix(in srgb,var(--ai) 16%,var(--paper))',ink:'var(--ai)'},
-  {k:'month',n:'ボス',f:'color-mix(in srgb,var(--ai) 30%,var(--paper))',ink:'var(--red)'}];
- const arc=(r,a0,a1)=>{const p=a=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];const[x0,y0]=p(a0),[x1,y1]=p(a1);return`M${x0} ${y0}A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1} ${y1}`};
- let s='<defs>';bands.forEach((b,i)=>{const rm=R-bw*i-bw*.42;s+=`<path id="ra${i}" d="${arc(rm,Math.PI*1.06,Math.PI*1.94)}"/>`});s+='</defs>';
- bands.forEach((b,i)=>{s+=`<circle cx="${cx}" cy="${cy}" r="${R-bw*i}" fill="${b.f}" stroke="var(--bg)" stroke-width="2"/>`});
- const rb=R-bw*2-bw*.62,frac=sc.hp/sc.max;
- s+=`<path d="${arc(rb,Math.PI*.08,Math.PI*.92)}" fill="none" stroke="color-mix(in srgb,var(--red) 22%,transparent)" stroke-width="${bw*.2}" stroke-linecap="round"/>`;
- if(frac>0)s+=`<path d="${arc(rb,Math.PI*.92-Math.PI*.84*frac,Math.PI*.92)}" fill="none" stroke="var(--red)" stroke-width="${bw*.2}" stroke-linecap="round"/>`;
- bands.forEach((b,i)=>{const rm=R-bw*i-bw*.42,len=rm*Math.PI*.88,max=Math.max(4,Math.floor(len/fs)-b.n.length-2),v=firstLine(S.sheet[b.k],max);
-  s+=`<text font-size="${fs}" style="stroke:${b.f}"><textPath href="#ra${i}" startOffset="50%" text-anchor="middle"><tspan font-weight="700" fill="${b.ink}">${b.n}</tspan><tspan fill="${v?'var(--ink)':'var(--muted)'}">  ${esc(v||'未設定')}</tspan></textPath></text>`});
- s+=`<circle cx="${cx}" cy="${cy}" r="${r0}" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>`;
- const rq=r0-11,fq=q.length?n/q.length:0;
- s+=`<circle cx="${cx}" cy="${cy}" r="${rq}" fill="none" stroke="var(--line)" stroke-width="8"/>`;
- if(fq>0)s+=fq>=1?`<circle cx="${cx}" cy="${cy}" r="${rq}" fill="none" stroke="var(--ai)" stroke-width="8"/>`:`<path d="${arc(rq,-Math.PI/2,-Math.PI/2+Math.PI*2*fq)}" fill="none" stroke="var(--ai)" stroke-width="8" stroke-linecap="round"/>`;
- s+=`<text x="${cx}" y="${cy+r0*.12}" text-anchor="middle" font-family="Dela Gothic One" font-size="${r0*.5}" fill="var(--ink)" style="stroke:var(--paper)">${n}/${q.length}</text>`;
- s+=`<text x="${cx}" y="${cy+r0*.46}" text-anchor="middle" font-size="${Math.max(12,r0*.15)}" font-weight="700" fill="var(--muted)" style="stroke:var(--paper)">今日のクエスト</text>`;
- box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ゲームの力場：負けたら、勝利条件、ボス、今日のクエスト">${s}</svg>`};
- if(ro)ro.disconnect();ro=new ResizeObserver(draw);ro.observe(box);draw()}
-
 /* ---- 設定 ---- */
 function renderSet(){const sc=score(),lv=levers();
  $('#v-set').innerHTML=`<div class="set"><div>
@@ -339,7 +351,7 @@ $('#v-log').addEventListener('click',e=>{const k=e.target.dataset.d;if(k){sel=k;
 /* ---- 画面切替 ---- */
 const VIEWS={home:renderHome,log:renderLog,set:renderSet};
 function route(){const v=(location.hash||'#home').slice(1),name=VIEWS[v]?v:'home';for(const k in VIEWS)$('#v-'+k).hidden=k!==name;
- document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+name?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));askSel=null;VIEWS[name]()}
+ document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+name?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));VIEWS[name]()}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
 
