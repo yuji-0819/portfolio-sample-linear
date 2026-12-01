@@ -1,166 +1,122 @@
 <title>リセット・クエスト</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday, a personal game you play in taps, not essays
-   IDEA a quest HUD: the essay's concentric forcefield (stakes > win > boss > today's quests)
-   PICTURE the ring forcefield drawn large, boss HP and today's quest progress live on it
-   COLOUR warm paper ground, sumi ink, vermilion (stakes, boss), indigo (vision, progress), ochre for XP
-   TYPE Dela Gothic One display + Zen Kaku Gothic New text
-   LAYOUT laptop: rings left, quests + one-tap question right; phone: title, rings, quests stacked */
-:root{color-scheme:light dark;--boss:light-dark(#3a4fa8,#6f82e6);--bg:light-dark(#fbf6ec,#15131a);--ink:light-dark(#1b1a1f,#f1ece2);--paper:light-dark(#fffdf8,#1f1c26);--line:light-dark(#e2d7c2,#3a3544);--muted:light-dark(#6c6558,#a8a094);--red:light-dark(#d93d22,#ff6a4d);--ai:light-dark(#24357a,#93a5ff);--gold:light-dark(#b07a0c,#e9b04a)}
+/* VOICE everyday, quiet and light, like a swipe-to-match app
+   IDEA a card deck: each quest and each question of the day is one card you swipe right (yes / done) or left (later / no)
+   PICTURE the card stack itself, large, centred, with a soft gradient "photo" area per card type
+   COLOUR pale grey-white ground with faint pink and blue haze, frosted glass surfaces, ink, one coral accent for yes
+   TYPE Zen Kaku Gothic New 900 for card text, 400-700 for the rest
+   LAYOUT one centred phone-width column on every screen: small status line, the deck, two round buttons, glass tab bar at the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5fa,#0d0e13);--ink:light-dark(#14151a,#f2f3f7);--muted:light-dark(#6b6f7b,#9ba1ae);--glass:light-dark(rgba(255,255,255,.62),rgba(32,34,46,.58));--edge:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.09));--line:light-dark(rgba(20,21,26,.08),rgba(255,255,255,.09));--yes:light-dark(#ff4f74,#ff6d8a);--card:light-dark(#fff,#1c1e28);--h1:light-dark(#ffd3dd,#3b1c2c);--h2:light-dark(#cfe0ff,#16264d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;margin:0}
-.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-header{padding-block:22px 10px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
-h1{font:400 clamp(30px,4.4vw,46px)/1.05 "Dela Gothic One",sans-serif;letter-spacing:-.01em;margin:0}
-h2{font:400 26px/1.2 "Dela Gothic One",sans-serif;margin:0 0 6px}
-h3{font-size:17px;margin:0 0 4px}
-p{margin:0}
-.sub{color:var(--muted);font-size:14px;margin-top:6px}
-nav{display:flex;flex-wrap:wrap;gap:6px}
-nav a{font-weight:700;font-size:15px;color:var(--ink);text-decoration:none;padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);min-height:44px;display:inline-flex;align-items:center}
-nav a:hover{border-color:var(--ink)}
-nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-main{padding-block:14px 60px}
-.home{display:grid;gap:28px;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}
-.fig{position:relative;aspect-ratio:1;width:100%;max-width:560px;margin:0 auto}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{paint-order:stroke;stroke-width:3px;stroke-linejoin:round}
-.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
-.stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.stat b{display:block;font:400 24px/1.1 "Dela Gothic One",sans-serif;white-space:nowrap}
-.stat span{font-size:13px;color:var(--muted)}
-.xp{height:8px;border-radius:9px;background:color-mix(in srgb,var(--gold) 18%,transparent);overflow:hidden;margin-top:6px}
-.xp i{display:block;height:100%;background:var(--gold);border-radius:9px;transition:width .4s}
-.quests{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
-.quests li{display:flex;align-items:center;gap:6px}
-.qbtn{flex:1;display:flex;align-items:center;gap:12px;text-align:left;font:inherit;font-weight:700;color:var(--ink);padding:12px 14px;min-height:54px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer}
-.qbtn:hover{border-color:var(--ink)}
-.qbtn i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:15px;color:#fff}
-.qbtn[aria-pressed=true]{background:color-mix(in srgb,var(--ai) 10%,var(--paper));border-color:var(--ai)}
-.qbtn[aria-pressed=true] i{background:var(--ai);border-color:var(--ai)}
-.qbtn[aria-pressed=true] span{color:var(--muted);text-decoration:line-through}
-.qbtn span{overflow-wrap:anywhere}
-.x{border:0;background:none;color:var(--muted);font-size:20px;width:40px;height:40px;border-radius:8px;cursor:pointer;flex:none}
-.x:hover{background:var(--line);color:var(--ink)}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-input[type=text],input[type=number],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
-input:focus,textarea:focus{outline:2px solid var(--ai);outline-offset:1px;border-color:transparent}
-textarea{min-height:80px;resize:vertical;line-height:1.6}
-.row input[type=text]{flex:1 1 180px;width:auto}
-button.b{font:inherit;font-weight:700;font-size:15px;padding:10px 18px;min-height:46px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
-button.b.ghost{background:transparent;color:var(--ink)}
-button.b.link{border:0;background:none;color:var(--muted);padding:10px 6px;text-decoration:underline}
-button.b:hover{filter:brightness(1.15)}
-button.b:active{transform:translateY(1px)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font:inherit;font-size:15px;font-weight:500;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;min-height:42px;cursor:pointer}
-.chip:hover{border-color:var(--ink)}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.ask{margin-top:14px;border-left:4px solid var(--red);padding:14px;background:color-mix(in srgb,var(--red) 6%,var(--paper));border-radius:0 12px 12px 0}
-.ask .q{font-weight:700;font-size:17px;margin:4px 0 10px}
-.lbl{font-size:13px;color:var(--muted);font-weight:700}
-.dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:12px}
-.dots button{font:inherit;font-size:12px;font-weight:700;color:var(--muted);background:none;border:1.5px solid var(--line);border-radius:8px;padding:4px 7px;min-height:32px;cursor:pointer;white-space:nowrap}
-.dots button.ok{background:var(--red);border-color:var(--red);color:#fff}
-.dots button.cur{border-color:var(--ink);color:var(--ink)}
-.dots button.ok.cur{outline:2px solid var(--ink);outline-offset:1px}
-.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.scale .chip{border-radius:10px;padding:8px 0;font-weight:700}
-.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:4px}
-.wiz{max-width:720px;margin:10px auto 0}
-.wiz .step{font:400 16px "Dela Gothic One",sans-serif;color:var(--red)}
-.wiz h2{font-size:clamp(26px,4vw,36px);margin:6px 0 4px}
-.wiz .hint{color:var(--muted);margin-bottom:16px}
-.wiz input[type=text]{font-size:18px;padding:14px;margin-bottom:12px}
-.wiz .bar{display:flex;gap:6px;margin-bottom:18px}
-.wiz .bar i{flex:1;height:6px;border-radius:4px;background:var(--line)}
-.wiz .bar i.on{background:var(--red)}
-.wiz .nav{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:8px}
-.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
-.field{margin-bottom:14px}
-.field label{display:block;font-weight:700;margin-bottom:4px}
-.field label small{font-weight:500;color:var(--muted);margin-left:6px}
-details.deep{margin-top:30px;border-top:2px solid var(--ink);padding-top:16px}
-details.deep summary{cursor:pointer;font:400 22px "Dela Gothic One",sans-serif}
-.qs{display:grid;gap:16px;margin-top:14px}
-.qq label{display:block;font-weight:700;margin-bottom:6px}
-.group{font-weight:700;color:var(--red);font-size:15px;margin-top:10px}
-.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
-.cal{max-width:520px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(7,auto);gap:4px}
-.cal button{aspect-ratio:1;border:0;border-radius:4px;background:var(--line);cursor:pointer;padding:0}
-.cal button[data-v="1"]{background:color-mix(in srgb,var(--ai) 35%,var(--bg))}
-.cal button[data-v="2"]{background:color-mix(in srgb,var(--ai) 65%,var(--bg))}
-.cal button[data-v="3"]{background:var(--ai)}
-.cal button.sel{outline:2.5px solid var(--red);outline-offset:1px}
-.cal button.fut{visibility:hidden}
-.legend{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);margin-top:8px}
-.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
-.entry{border-top:1px solid var(--line);padding-top:8px;margin-top:8px;display:flex;gap:12px;justify-content:space-between}
-.entry p{overflow-wrap:anywhere}
-.entry b{white-space:nowrap}
-.life{display:flex;align-items:end;gap:4px;height:90px;margin-top:12px}
-.life i{flex:1;background:var(--red);border-radius:3px 3px 0 0;min-height:3px}
-.note{font-size:14px;color:var(--muted)}
-.tag{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
-.win{background:var(--red);color:#fff;border-radius:12px;padding:12px 14px;margin-top:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.win button.b{background:#fff;color:var(--red);border-color:#fff}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;margin:0;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(40% 35% at 12% 8%,var(--h1),transparent 70%),radial-gradient(45% 40% at 95% 35%,var(--h2),transparent 70%),radial-gradient(40% 35% at 30% 100%,var(--h1),transparent 70%)}
+.app{max-width:460px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:max(14px,env(safe-area-inset-top,0px))}
+.glass{background:var(--glass);border:1px solid var(--edge);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 8px 30px rgba(20,21,40,.08)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px 12px}
+.brand{font-weight:900;font-size:17px;letter-spacing:.02em}
+.streak{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.goal{border-radius:18px;padding:12px 14px;margin-bottom:14px}
+.goal p{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.goal b{overflow-wrap:anywhere}
+.goal span{color:var(--muted);white-space:nowrap;font-weight:700}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--yes);border-radius:6px;transition:width .5s}
+.ask{text-align:center;margin:2px 0 14px}
+.ask h1{font-size:24px;font-weight:900;line-height:1.3;margin:4px 0 2px}
+.ask p{color:var(--muted);font-size:14px;margin:0}
+.ask small{font-weight:700;color:var(--yes);font-size:13px}
+.deck{position:relative;height:min(54svh,470px);min-height:360px}
+.card{position:absolute;inset:0;border-radius:28px;background:var(--card)!important;overflow:hidden;display:flex;flex-direction:column;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .3s ease,opacity .3s}
+.card.front{cursor:grab}
+.card:not(.front){pointer-events:none}
+.card.n1{transform:translateY(12px) scale(.95);opacity:.7}
+.card.n2{transform:translateY(24px) scale(.9);opacity:.4}
+.art{flex:1 1 50%;position:relative;overflow:hidden;isolation:isolate;display:grid;place-items:center;background:linear-gradient(150deg,var(--g1),var(--g2))}
+.art::after{content:"";position:absolute;width:62%;aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);box-shadow:0 0 0 28px rgba(255,255,255,.12),0 0 0 60px rgba(255,255,255,.07)}
+.art svg{width:64px;height:64px;color:#fff;position:relative;z-index:1}
+.body{padding:18px 22px 22px}
+.pill{display:inline-block;font-size:12px;font-weight:700;color:var(--muted);background:var(--line);border-radius:999px;padding:3px 10px}
+.body h2{font-size:clamp(22px,6vw,28px);font-weight:900;line-height:1.3;margin:8px 0 0;overflow-wrap:anywhere}
+.body p{color:var(--muted);font-size:14px;margin:6px 0 0}
+.body input{font:inherit;font-size:16px;color:var(--ink);width:100%;margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
+.body input:focus{outline:2px solid var(--yes);outline-offset:1px}
+.stamp{position:absolute;top:26px;font-size:26px;font-weight:900;padding:2px 14px;border:3px solid;border-radius:12px;opacity:0;z-index:2;background:rgba(255,255,255,.75)}
+.stamp.y{left:22px;color:var(--yes);transform:rotate(-12deg)}
+.stamp.n{right:22px;color:#6b6f7b;transform:rotate(12deg)}
+.acts{display:flex;justify-content:center;align-items:flex-start;gap:44px;margin-top:20px}
+.act{display:grid;justify-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}
+.act button{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--muted);transition:transform .15s}
+.act button:hover{transform:scale(1.06)}
+.act button:active{transform:scale(.94)}
+.act button svg{width:30px;height:30px}
+.act button.yes{background:var(--yes);color:#fff;border:0;box-shadow:0 10px 26px color-mix(in srgb,var(--yes) 40%,transparent)}
+.link{font:inherit;font-size:14px;color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:10px;display:block;margin:10px auto 0}
+.done{border-radius:28px;padding:34px 24px;text-align:center}
+.done .big{font-size:56px;font-weight:900;line-height:1}
+.done h2{font-size:24px;font-weight:900;margin:10px 0 4px}
+.done p{color:var(--muted);margin:0}
+.btn{font:inherit;font-weight:700;font-size:15px;color:#fff;background:var(--ink);border:0;border-radius:999px;padding:12px 22px;min-height:46px;cursor:pointer;margin-top:18px}
+.btn.soft{background:var(--line);color:var(--ink)}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100% - 32px));border-radius:24px;display:grid;grid-template-columns:repeat(3,1fr);padding:6px;z-index:10}
+.tabs a{display:grid;justify-items:center;gap:2px;padding:7px 0;border-radius:18px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:700}
+.tabs a svg{width:22px;height:22px}
+.tabs a[aria-current=page]{color:var(--ink);background:var(--line)}
+.sec{border-radius:22px;padding:16px;margin-bottom:12px}
+.sec h3{font-size:15px;margin:0 0 10px}
+.fld{display:block;margin-bottom:12px}
+.fld span{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.fld input,.sec textarea{font:inherit;font-size:16px;color:var(--ink);width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.sec textarea{min-height:76px;resize:vertical}
+.fld input:focus,.sec textarea:focus{outline:2px solid var(--yes);outline-offset:1px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.list li span{overflow-wrap:anywhere}
+.x{border:0;background:none;color:var(--muted);font-size:20px;width:40px;height:40px;border-radius:50%;cursor:pointer;flex:none}
+.x:hover{background:var(--line)}
+.addrow{display:flex;gap:8px;margin-top:10px}
+.addrow input{flex:1}
+.addrow button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:0 16px;background:var(--ink);color:var(--bg);cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{font:inherit;font-size:13px;color:var(--ink);background:var(--line);border:0;border-radius:999px;padding:7px 12px;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stat{border-radius:18px;padding:12px;text-align:center}
+.stat b{display:block;font-size:24px;font-weight:900;line-height:1.2;white-space:nowrap}
+.stat span{font-size:12px;color:var(--muted);font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(7,auto);gap:5px}
+.cal i{aspect-ratio:1;border-radius:50%;background:var(--line)}
+.cal i[data-v="1"]{background:color-mix(in srgb,var(--yes) 35%,transparent)}
+.cal i[data-v="2"]{background:color-mix(in srgb,var(--yes) 65%,transparent)}
+.cal i[data-v="3"]{background:var(--yes)}
+.cal i.fut{visibility:hidden}
+.cal i.now{outline:2px solid var(--ink);outline-offset:1px}
+.note{font-size:13px;color:var(--muted)}
+details summary{cursor:pointer;font-weight:700;font-size:15px}
+details .q{margin-top:12px}
+details .q label{display:block;font-size:14px;font-weight:700;margin-bottom:4px}
+.mode{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:9px 18px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20}
 .toast.on{opacity:1}
-.scene{background:color-mix(in srgb,var(--red) 9%,var(--paper));border:1px solid var(--line);border-radius:18px;padding:20px 18px 18px;text-align:center}
-.bname{font:400 clamp(20px,2.6vw,26px)/1.25 "Dela Gothic One",sans-serif;overflow-wrap:anywhere}
-.bname span{display:block;font:700 13px "Zen Kaku Gothic New",sans-serif;color:var(--red);margin-bottom:2px}
-.monwrap{position:relative;width:min(100%,380px);margin:4px auto 0}
-.monwrap svg{display:block;width:100%;height:auto}
-.monwrap.hit svg{animation:shake .45s}
-.monwrap.heal svg{animation:bob .4s}
-@keyframes shake{0%,100%{transform:none;filter:none}15%{transform:translateX(-10px) rotate(-3deg);filter:brightness(1.8)}35%{transform:translateX(9px) rotate(2deg)}55%{transform:translateX(-6px)}75%{transform:translateX(3px)}}
-@keyframes bob{50%{transform:translateY(-6px)}}
-.dmg{position:absolute;left:50%;top:18%;font:400 44px "Dela Gothic One",sans-serif;color:var(--red);transform:translateX(-50%);animation:up .9s forwards;pointer-events:none}
-@keyframes up{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-60px)}}
-.hp{height:16px;border-radius:9px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;max-width:380px;margin:6px auto 0;border:2px solid var(--ink)}
-.hp i{display:block;height:100%;background:var(--red);transition:width .5s}
-.hpn{font-size:14px;font-weight:700;margin-top:6px}
-.goals{display:grid;gap:4px;margin-top:16px;text-align:left;border-top:1px solid var(--line);padding-top:12px}
-.goals p{display:flex;gap:10px;font-size:15px}
-.goals b{flex:none}
-.me{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted);font-weight:700}
-.me b{font:400 20px "Dela Gothic One",sans-serif;color:var(--ink);white-space:nowrap}
-.me .xp{flex:1;margin:0;height:10px}
-.me span{white-space:nowrap}
-.later{margin-top:16px;color:var(--muted);font-weight:700;font-size:15px}
-.qbtn{min-height:62px;font-size:17px}
-@media(max-width:700px){nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--paper);border-top:1px solid var(--line);padding:6px max(16px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,1fr);gap:6px}nav a{justify-content:center;border:0;border-radius:12px;font-size:15px}body{padding-bottom:76px}.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
-@media(max-width:700px){.scene{padding:14px 14px 12px}.monwrap{width:min(56%,200px)}.goals{margin-top:10px;padding-top:8px}.goals p{font-size:14px}header{padding-block:16px 6px}}
-@media(prefers-reduced-motion:reduce){.monwrap svg,.dmg{animation:none!important}.dmg{display:none}}
-@media(max-width:900px){.home,.cols,.set{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}nav a{padding:8px 13px;font-size:14px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.card,.act button,.bar i{transition:none!important}}
 </style>
 
-<div class="wrap">
-  <header>
-    <div>
-      <h1>リセット・クエスト</h1>
-      <p class="sub">やることをタップすると、ボスにダメージ。 <span class="tag" id="mode">このブラウザに保存</span></p>
-    </div>
-    <nav id="nav">
-      <a href="#home">今日</a>
-      <a href="#log">記録</a>
-      <a href="#set">設定</a>
-    </nav>
-  </header>
-  <main>
-    <section id="v-home"></section>
-    <section id="v-log" hidden></section>
-    <section id="v-set" hidden></section>
-  </main>
+<div class="app">
+  <div class="top"><span class="brand">リセット・クエスト</span><span class="streak" id="streak"></span></div>
+  <section id="v-home"></section>
+  <section id="v-log" hidden></section>
+  <section id="v-set" hidden></section>
+  <p class="mode" id="mode">このブラウザに保存</p>
 </div>
-<div class="toast" id="toast"></div>
+<nav class="tabs glass">
+  <a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="6" y="3.5" width="12" height="16" rx="3"/><path d="M3.5 7v11a3 3 0 0 0 3 3h9"/></svg>今日</a>
+  <a href="#log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>記録</a>
+  <a href="#set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>設定</a>
+</nav>
+<div class="toast glass" id="toast"></div>
 
 <script>
 {
@@ -168,44 +124,44 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>ymd(new Date());
-const firstLine=(s,n)=>{s=String(s||'').trim().split('\n')[0];return s.length>n?s.slice(0,n-1)+'…':s};
+const short=(s,n)=>{s=String(s||'').trim().split('\n')[0];return s.length>n?s.slice(0,n-1)+'…':s};
+const mins=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 
-/* ---- 初回セットアップ（タップで選べる） ---- */
+const IC={
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
+ flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 4h11l-2.5 4L17 12H6"/></svg>',
+ sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>',
+ clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+ moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></svg>',
+ heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>',
+ pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/></svg>'};
+const ART={quest:['#ffb199','#ff4f74'],ask:['#a9c1ff','#7b6cff'],am:['#ffe08a','#ff9f6b'],night:['#6f7bd6','#2c2f6b'],pick:['#9fe3d0','#4f9cff'],write:['#d6d9e3','#9aa0b4']};
+
+/* ---- 初回：スワイプで選ぶ ---- */
 const WIZ=[
- {k:'anti',h:'絶対になりたくない自分は？',hint:'このまま5年たった最悪の自分。タップで選ぶか、ひとことで。',ex:['言い訳ばかりうまくなった自分','毎日同じことの繰り返し','体がボロボロ','お金に追われる生活','挑戦しなかったことを後悔する']},
- {k:'vision',h:'3年後、どんな自分でいたい？',hint:'現実的かどうかは気にしない。あとで何度でも変えられる。',ex:['好きなことで稼いでいる','時間を自由に使えている','体が引き締まっている','自信を持って人と話せる','自分の作品を出し続けている']},
- {k:'month',h:'今月倒すボスは？',hint:'1ヶ月でできる、ひとつの具体的なこと。',ex:['アプリを1本公開する','3kg減らす','本を4冊読む','副業で初収益を出す','毎日発信を30日続ける']},
- {k:'levers',h:'毎日のクエストを選ぶ',hint:'2〜3個がおすすめ。なりたい自分なら普通にやること。',multi:1,ex:['朝30分だけ作業','散歩20分','筋トレ10分','SNSは夜だけ','23時に寝る','本を10ページ','1つ発信する']}];
-let wstep=0,wdraft=null,wlock=0;
+ {k:'anti',h:'絶対になりたくない自分は？',p:'当てはまるカードを右へ',ex:['言い訳ばかりうまくなった自分','毎日同じことの繰り返し','体がボロボロの自分','お金に追われる生活','挑戦しなかったと後悔する自分']},
+ {k:'vision',h:'3年後、どんな自分でいたい？',p:'ピンときたら右へ',ex:['好きなことで稼いでいる','時間を自由に使えている','体が引き締まっている','自信を持って人と話せる','作品を出し続けている']},
+ {k:'month',h:'今月の目標は？',p:'1ヶ月でできることを右へ',ex:['アプリを1本公開する','3kg減らす','本を4冊読む','副業で初収益を出す','30日間毎日発信する']},
+ {k:'levers',h:'毎日やることを選ぶ',p:'やりたいものを右へ（2〜3個がおすすめ）',multi:1,ex:['朝30分だけ作業','散歩20分','筋トレ10分','SNSは夜だけ','23時に寝る','本を10ページ','1つ発信する']}];
+let wstep=0,wdraft={};
 
-/* ---- 1日の問い（すべてタップで答える） ---- */
+/* ---- 1日の問い（はい／いいえ） ---- */
 const ASKS=[
- {id:'am',t:'朝',from:0,q:()=>'今日も「'+(firstLine(S.sheet.anti,28)||'なりたくない自分')+'」にはならない。',opts:['今日もプレイする']},
- {id:'p1',t:'11:00',from:660,q:()=>'今やっていることで、何を避けている？',opts:['作業','連絡・返信','決断','人の目','特になし']},
- {id:'p2',t:'13:30',from:810,q:()=>'直近2時間を撮られていたら、望む人生に見える？',opts:['見える','微妙','見えない']},
- {id:'p3',t:'15:15',from:915,q:()=>'今、どっちに向かってる？',opts:['望む人生へ','嫌いな人生へ']},
- {id:'p4',t:'17:00',from:1020,q:()=>'重要じゃないふりをしているのは？',opts:['体','お金','人間関係','本当にやりたいこと','特になし']},
- {id:'p5',t:'19:30',from:1170,q:()=>'今日、自分を守るためだけにやったことは？',opts:['先延ばし','SNS・動画','見栄','断れなかった','なし']},
- {id:'p6',t:'21:00',from:1260,q:()=>'今日、どれくらい生きてた？',scale:1}];
+ {id:'p1',t:'11:00',from:660,q:'今、何かを避けている？'},
+ {id:'p2',t:'13:30',from:810,q:'この2時間、望む人生に近づく使い方だった？'},
+ {id:'p3',t:'15:15',from:915,q:'今、望む人生に向かってる？'},
+ {id:'p4',t:'17:00',from:1020,q:'大事なことを、後回しにしていない？',inv:1},
+ {id:'p5',t:'19:30',from:1170,q:'今日、ちゃんと自分のやりたいことをした？'},
+ {id:'p6',t:'21:00',from:1260,q:'今日、生きてる感じがした？',night:1}];
 
-/* ---- 深掘り（任意） ---- */
 const DEEP=[
- {g:'朝：いまの痛みに気づく'},
  {id:'m1',q:'慣れてしまった、鈍く続く不満は？'},
- {id:'m3',q:'不満について、行動だけを見た人は「本当は何を望んでいる」と言う？'},
- {id:'m4',q:'尊敬する人に認めるのが耐えられない、今の生活の真実は？'},
- {g:'朝：アンチビジョン'},
- {id:'m5',q:'何も変わらないまま5年後の火曜日。朝起きてから夜10時まで、どんな一日？'},
- {id:'m7',q:'人生の終わり。安全なほうだけを生きた代償は？'},
- {id:'m9',q:'変わるために手放すべき「私は〜なタイプだ」は？'},
+ {id:'m5',q:'何も変わらないまま5年後の火曜日は、どんな一日？'},
  {id:'m10',q:'変わっていない、いちばん恥ずかしい理由は？'},
- {id:'m11',q:'今の行動が自己防衛なら、何を守っている？ そのコストは？'},
- {g:'朝：ビジョン'},
- {id:'m12',q:'3年後に指を鳴らして別の人生にいたら、どんな火曜日？'},
- {id:'m13',q:'その人生が自然に感じるには、自分について何を信じている？'},
- {g:'夜：まとめ'},
- {id:'e1',q:'自分が停滞していた本当の理由は？'},
- {id:'e2',q:'本当の敵は？ 状況でも他人でもなく、内側のパターンや信念。'}];
+ {id:'m11',q:'今の行動が自己防衛なら、何を守っている？'},
+ {id:'m13',q:'理想の人生が自然に感じるには、自分の何を信じればいい？'},
+ {id:'e2',q:'本当の敵は？ 状況でも他人でもなく、内側のパターン。'}];
 
 /* ---- 状態と保存 ---- */
 const S={sheet:{},answers:{},days:{}};
@@ -213,147 +169,133 @@ let db=null,col='',dl=null;
 const LS={get(k){try{return JSON.parse(localStorage.getItem('rq:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('rq:'+k,JSON.stringify(v))}catch(e){}},keys(){try{return Object.keys(localStorage).filter(k=>k.startsWith('rq:')).map(k=>k.slice(3))}catch(e){return[]}}};
 function loadLocal(){for(const k of LS.keys()){const v=LS.get(k);if(!v)continue;if(k==='sheet')S.sheet=v;else if(k==='answers')S.answers=v;else if(k.startsWith('day-'))S.days[k.slice(4)]=v}}
 const timers={},chains={};
-function dataFor(key){return key==='sheet'?S.sheet:key==='answers'?S.answers:S.days[key.slice(4)]}
-function save(key,now){clearTimeout(timers[key]);timers[key]=setTimeout(()=>{const v=dataFor(key);if(!v)return;LS.set(key,v);if(db){const snap=JSON.parse(JSON.stringify(v));chains[key]=(chains[key]||Promise.resolve()).then(()=>db.doc(col+'/'+key).set(snap)).catch(e=>toast('保存できませんでした（'+(e&&e.code||'error')+'）'))}},now?0:700)}
+const dataFor=key=>key==='sheet'?S.sheet:key==='answers'?S.answers:S.days[key.slice(4)];
+function save(key,now){clearTimeout(timers[key]);timers[key]=setTimeout(()=>{const v=dataFor(key);if(!v)return;LS.set(key,v);if(db){const snap=JSON.parse(JSON.stringify(v));chains[key]=(chains[key]||Promise.resolve()).then(()=>db.doc(col+'/'+key).set(snap)).catch(e=>toast('保存できませんでした'))}},now?0:700)}
 const saveDay=()=>save('day-'+today(),1);
 function day(d){d=d||today();if(!S.days[d])S.days[d]={quests:[],ping:{}};const o=S.days[d];o.quests=o.quests||[];o.ping=o.ping||{};return o}
-function levers(){return String(S.sheet.levers||'').split('\n').map(s=>s.replace(/^\s*(\d+[.)、）]\s*|[・\-*•]\s*)/,'').trim()).filter(Boolean).slice(0,6)}
+const levers=()=>String(S.sheet.levers||'').split('\n').map(s=>s.replace(/^\s*(\d+[.)、）]\s*|[・\-*•]\s*)/,'').trim()).filter(Boolean).slice(0,6);
 function ensureToday(){const d=day();if(!d.seeded&&!d.quests.length&&levers().length){d.quests=levers().map(t=>({t,done:false}));d.seeded=true}return d}
 const isSetup=()=>!!(S.sheet.setup||S.sheet.anti||S.sheet.vision||S.sheet.month||S.sheet.levers);
+const doneOn=k=>(S.days[k]?.quests||[]).filter(x=>x.done).length;
+function streak(){let n=0;const c=new Date();if(!doneOn(ymd(c)))c.setDate(c.getDate()-1);while(doneOn(ymd(c))){n++;c.setDate(c.getDate()-1)}return n}
+function goal(){const start=S.sheet.bossStart||today(),max=+S.sheet.bossHP||40;let hit=0;for(const k in S.days)if(k>=start)hit+=doneOn(k);return{max,hit:Math.min(hit,max),left:Math.max(0,max-hit)}}
 
-/* ---- スコア ---- */
-function doneOn(k){return(S.days[k]?.quests||[]).filter(x=>x.done).length}
-function score(){let xp=0;for(const k in S.days){const d=S.days[k],q=d.quests||[],n=q.filter(x=>x.done).length;xp+=n*10;if(q.length>=2&&n===q.length)xp+=20;xp+=Object.values(d.ping||{}).filter(v=>String(v).trim()).length*5}
- xp+=Object.values(S.answers).filter(v=>String(v).trim()).length*5;
- const lv=Math.floor(xp/150)+1,into=xp%150;
- let streak=0;const c=new Date();if(!doneOn(ymd(c)))c.setDate(c.getDate()-1);while(doneOn(ymd(c))){streak++;c.setDate(c.getDate()-1)}
- const start=S.sheet.bossStart||today(),max=+S.sheet.bossHP||40;let hit=0;for(const k in S.days)if(k>=start)hit+=doneOn(k);
- return{xp,lv,into,streak,max,hp:Math.max(0,max-hit)}}
+/* ---- デッキ ---- */
+let deck=[],later=[];
+function buildDeck(){if(!isSetup()){deck=WIZ[wstep].ex.map(t=>({type:'pick',t})).concat([{type:'write'}]);return}
+ const d=ensureToday(),m=mins();deck=[];
+ if(!d.ping.am&&m<660)deck.push({type:'am'});
+ let cur=null;for(const a of ASKS)if(a.from<=m)cur=a;
+ if(cur&&!d.ping[cur.id])deck.push({type:'ask',a:cur});
+ d.quests.forEach((q,i)=>{if(!q.done&&!later.includes(i))deck.push({type:'quest',i})})}
+function face(c){
+ if(c.type==='quest'){const q=day().quests[c.i];return{art:ART.quest,ic:IC.flag,pill:'今日やること',h:esc(q.t),p:'終わったら右へ',y:'やった',n:'あとで'}}
+ if(c.type==='am')return{art:ART.am,ic:IC.sun,pill:'おはよう',h:'今日も「'+esc(short(S.sheet.anti,24)||'なりたくない自分')+'」にはならない',p:S.sheet.vision?'向かう先：'+esc(short(S.sheet.vision,30)):'',y:'やる',n:'閉じる'};
+ if(c.type==='ask')return{art:c.a.night?ART.night:ART.ask,ic:c.a.night?IC.moon:IC.clock,pill:c.a.t+' の問い',h:esc(c.a.q),p:'直感で',y:'はい',n:'いいえ'};
+ const s=WIZ[wstep];
+ if(c.type==='pick')return{art:ART.pick,ic:s.multi?IC.flag:IC.heart,pill:(wstep+1)+' / '+WIZ.length,h:esc(c.t),p:'',y:s.multi?'追加':'これ',n:s.multi?'いらない':'ちがう'};
+ return{art:ART.write,ic:IC.pen,pill:(wstep+1)+' / '+WIZ.length,h:s.multi?(wdraft.levers?'これで始める':'自分で書く'):'しっくりこない？',p:s.multi?(wdraft.levers?'選んだもの：'+esc(String(wdraft.levers).split('\n').join('、')):''):'ひとことで書くか、左で飛ばす',input:1,y:s.multi?'はじめる':'決定',n:s.multi?'最初から':'飛ばす'}}
+function cardHtml(c,pos){const f=face(c);return`<div class="card glass ${pos===0?'front':'n'+pos}" style="--g1:${f.art[0]};--g2:${f.art[1]}">
+ <b class="stamp y">${f.y}</b><b class="stamp n">${f.n}</b>
+ <div class="art">${f.ic}</div>
+ <div class="body"><span class="pill">${f.pill}</span><h2>${f.h}</h2>${f.p?`<p>${f.p}</p>`:''}${f.input&&pos===0?`<input type="text" id="w-in" placeholder="${WIZ[wstep].multi?'自分のを追加（任意）':'ひとことで'}" autocomplete="off" enterkeyhint="done">`:''}</div></div>`}
 
-/* ---- ウィザード ---- */
-function renderWizard(){const s=WIZ[wstep],v=wdraft[s.k]||'';const picked=s.multi?String(v).split('\n').filter(Boolean):[];
- $('#v-home').innerHTML=`<div class="wiz"><div class="bar">${WIZ.map((_,i)=>`<i class="${i<=wstep?'on':''}"></i>`).join('')}</div>
-  <p class="step">${wstep+1} / ${WIZ.length}</p><h2>${s.h}</h2><p class="hint">${s.hint}</p>
-  ${s.multi?'':`<input type="text" id="w-in" value="${esc(v)}" placeholder="ひとことで" autocomplete="off">`}
-  <div class="chips">${s.ex.map(x=>`<button class="chip" data-ex="${esc(x)}" aria-pressed="${s.multi?picked.includes(x):v===x}">${esc(x)}</button>`).join('')}${s.multi?picked.filter(x=>!s.ex.includes(x)).map(x=>`<button class="chip" data-ex="${esc(x)}" aria-pressed="true">${esc(x)}</button>`).join(''):''}</div>
-  ${s.multi?`<form class="row" id="w-add" style="margin-top:12px"><input type="text" id="w-new" placeholder="自分で追加（任意）" autocomplete="off"><button class="b ghost">追加</button></form>`:''}
-  <div class="nav"><button class="b link" id="w-back" ${wstep?'':'hidden'}>戻る</button><span style="flex:1"></span>${s.multi?'':'<button class="b link" id="w-skip">あとで</button>'}<button class="b" id="w-next">${wstep===WIZ.length-1?'はじめる':'次へ'}</button></div></div>`}
-function wizClick(t){const s=WIZ[wstep];
- if(t.dataset.ex!=null){const x=t.dataset.ex;if(s.multi){let a=String(wdraft[s.k]||'').split('\n').filter(Boolean);a=a.includes(x)?a.filter(y=>y!==x):[...a,x];wdraft[s.k]=a.join('\n')}else{if(wlock)return;wlock=1;wdraft[s.k]=x;renderWizard();setTimeout(()=>{wlock=0;wizNext()},280);return}renderWizard();return}
- if(t.id==='w-back'){wstep--;renderWizard();return}
- if(t.id==='w-skip')wdraft[s.k]='';
- if(t.id==='w-skip'||t.id==='w-next')wizNext()}
-function wizNext(){if(wstep<WIZ.length-1){wstep++;renderWizard();return}
-  Object.assign(S.sheet,wdraft,{setup:true,bossStart:today(),bossHP:S.sheet.bossHP||40});save('sheet',1);
-  const d=day();d.quests=levers().map(x=>({t:x,done:false}));d.seeded=true;saveDay();toast('ゲーム開始');renderHome()}
+function renderHome(){const setup=isSetup();buildDeck();
+ const g=goal(),d=day(),n=d.quests.filter(x=>x.done).length;
+ $('#streak').textContent=setup&&streak()?streak()+'日連続':'';
+ let head='';
+ if(!setup){const s=WIZ[wstep];head=`<div class="ask"><small>はじめに ${wstep+1}/${WIZ.length}</small><h1>${s.h}</h1><p>${s.p}</p></div>`}
+ else if(S.sheet.month)head=`<div class="goal glass"><p><b>${esc(short(S.sheet.month,26))}</b><span>${g.left?'あと'+g.left+'回':'達成！'}</span></p><div class="bar"><i style="width:${g.hit/g.max*100}%"></i></div></div>`;
+ if(!deck.length){const nx=ASKS.find(a=>a.from>mins()),all=d.quests.length&&n===d.quests.length;
+  $('#v-home').innerHTML=head+`<div class="done glass"><div class="big">${n}<span style="font-size:24px;color:var(--muted)">/${d.quests.length}</span></div>
+   <h2>${all?'今日は全部できた':'今日のカードはおしまい'}</h2><p>${nx?'次の問いは '+nx.t+' に届きます':'また明日。'}</p>
+   ${later.length?`<button class="btn" id="again">あとでにした ${later.length}件をもう一度</button>`:''}
+   ${g.left===0&&S.sheet.month?'<br><button class="btn soft" id="nextgoal">次の目標を決める</button>':''}
+   ${!d.quests.length?'<br><a class="btn soft" href="#set" style="display:inline-block;text-decoration:none">毎日やることを選ぶ</a>':''}</div>`;return}
+ const f=face(deck[0]);
+ $('#v-home').innerHTML=head+`<div class="deck" id="deck">${deck.slice(0,3).map((c,i)=>cardHtml(c,i)).reverse().join('')}</div>
+  <div class="acts"><div class="act"><button class="glass" id="no" aria-label="${f.n}">${IC.x}</button>${f.n}</div><div class="act"><button class="yes" id="yes" aria-label="${f.y}">${IC.check}</button>${f.y}</div></div>
+  ${!setup&&wstep>0?'<button class="link" id="back">ひとつ前に戻る</button>':''}`}
 
-/* ---- 今日 ---- */
-function nowAsk(){const m=new Date().getHours()*60+new Date().getMinutes();let a=ASKS[0];for(const x of ASKS)if(x.from<=m)a=x;return a}
-function nextAsk(){const m=new Date().getHours()*60+new Date().getMinutes();return ASKS.find(x=>x.from>m)}
-function bossSvg(sc){const f=sc.hp/sc.max,dead=sc.hp===0,low=!dead&&f<=.3;
- const eye=(x)=>dead?`<path d="M${x-11} 104l22 22M${x+11} 104l-22 22" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>`:`<circle cx="${x}" cy="115" r="17" fill="#fff"/><circle cx="${x+(low?-4:3)}" cy="${low?119:117}" r="8" fill="#16151c"/><circle cx="${x+(low?-1:6)}" cy="${low?115:113}" r="2.6" fill="#fff"/>`;
- return`<svg viewBox="0 0 300 236" role="img" aria-label="今月のボス">
- <ellipse cx="150" cy="220" rx="${70+20*f}" ry="11" fill="var(--ink)" opacity=".13"/>
- <g class="mon" opacity="${dead?.45:1}">
-  <path d="M96 72 82 22 122 60Z" fill="var(--red)"/><path d="M204 72 218 22 178 60Z" fill="var(--red)"/>
-  <path d="M60 204C48 122 80 56 150 56s102 66 90 148q-15-9-30 0-15-9-30 0-15-9-30 0-15-9-30 0-15-9-30 0-15-9-30 0Z" fill="var(--boss)"/>
-  <path d="M104 196c-4-46 16-74 46-74s50 28 46 74z" fill="#fff" opacity=".12"/>
-  <path d="M78 128c4-30 22-52 50-60" stroke="#fff" opacity=".28" stroke-width="7" fill="none" stroke-linecap="round"/>
-  ${eye(122)}${eye(178)}
-  ${dead?'':`<path d="M98 ${low?96:90}l36 ${low?4:12}M202 ${low?96:90}l-36 ${low?4:12}" stroke="#16151c" stroke-width="7" stroke-linecap="round"/>`}
-  ${dead?'<path d="M124 162h52" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>':`<path d="M116 150q34 ${low?6:26} 68 0z" fill="#16151c"/><path d="M126 151l6 9 6-8M162 152l6 8 6-9" fill="#fff"/>`}
-  ${low?'<path d="M222 82c6 10 9 16 9 21a9 9 0 0 1-18 0c0-5 3-11 9-21z" fill="#bfe6ff" stroke="#16151c" stroke-width="2"/>':''}
- </g></svg>`}
-function renderHome(){if(!isSetup()){wdraft=wdraft||{};renderWizard();return}
- const d=ensureToday(),sc=score(),n=d.quests.filter(x=>x.done).length,all=d.quests.length>0&&n===d.quests.length,a=nowAsk(),ans=d.ping[a.id],nx=nextAsk();
- const boss=firstLine(S.sheet.month,30)||'今月のボス';
- $('#v-home').innerHTML=`<div class="home">
-  <div class="scene">
-   <p class="bname"><span>今月のボス</span>${esc(boss)}</p>
-   <div class="monwrap" id="mon">${bossSvg(sc)}</div>
-   <div class="hp"><i style="width:${sc.hp/sc.max*100}%"></i></div>
-   <p class="hpn">${sc.hp===0?'撃破！':'HP '+sc.hp+' / '+sc.max+'　クエスト1つで1ダメージ'}</p>
-   ${sc.hp===0?'<p style="margin-top:10px"><button class="b" id="nextboss">次のボスを決める</button></p>':''}
-   <div class="goals">${S.sheet.vision?`<p><b style="color:var(--ai)">勝ち</b>${esc(firstLine(S.sheet.vision,40))}</p>`:''}${S.sheet.anti?`<p><b style="color:var(--red)">負け</b>${esc(firstLine(S.sheet.anti,40))}</p>`:''}</div>
-  </div>
-  <div>
-   <div class="me"><b>Lv ${sc.lv}</b><div class="xp" title="次のレベルまで ${150-sc.into}XP"><i style="width:${sc.into/150*100}%"></i></div><span>${sc.streak?sc.streak+'日連続':'今日から連続記録'}</span></div>
-   <h2 style="margin-top:16px">${all?'今日はクリア！':'今日やること'}</h2>
-   <p class="note">${all?'ボスに'+n+'ダメージ。明日もこの調子で。':'終わったらタップ。'}</p>
-   <ul class="quests">${d.quests.map((q,i)=>`<li><button class="qbtn" data-i="${i}" aria-pressed="${q.done}"><i>${q.done?'✓':''}</i><span>${esc(q.t)}</span></button></li>`).join('')||`<li><a class="qbtn" href="#set" style="text-decoration:none">＋ 毎日やることを選ぶ</a></li>`}</ul>
-   ${!d.quests.length&&levers().length?'<p style="margin-top:8px"><button class="b ghost" id="refill">今日のクエストを出す</button></p>':''}
-   ${ans?`<p class="later">${nx?'次の問いは '+nx.t:'今日の問いはおしまい。おつかれさま。'}</p>`:`<div class="ask"><p class="lbl">${a.t==='朝'?'朝のひとこと':a.t+' の問い'}</p><p class="q">${esc(a.q())}</p>
-     ${a.scale?`<div class="scale">${[1,2,3,4,5].map(v=>`<button class="chip" data-ans="${v}">${v}</button>`).join('')}</div><div class="ends"><span>死んでた</span><span>生きてた</span></div>`
-      :`<div class="chips">${a.opts.map(o=>`<button class="chip" data-ans="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}</div>`}
-  </div></div>`}
-function hitBoss(dmg){const m=$('#mon');if(!m)return;m.classList.add(dmg>0?'hit':'heal');const f=document.createElement('span');f.className='dmg';f.textContent=dmg>0?'-'+dmg:'+1';if(dmg<0)f.style.color='var(--ai)';m.appendChild(f)}
-$('#v-home').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if($('.wiz')){wizClick(t);return}
- if(t.dataset.i!=null){const d=day(),q=d.quests[t.dataset.i];q.done=!q.done;saveDay();renderHome();hitBoss(q.done?1:-1);
-  if(q.done)toast(d.quests.length>1&&d.quests.every(x=>x.done)?'全部クリア！ +30 XP':'+10 XP')}
- else if(t.dataset.ans!=null){day().ping[nowAsk().id]=t.dataset.ans;saveDay();toast('+5 XP');renderHome()}
- else if(t.id==='refill'){const d=day();d.quests=levers().map(x=>({t:x,done:false}));d.seeded=true;saveDay();renderHome()}
- else if(t.id==='nextboss'){S.sheet.bossStart=ymd(new Date(Date.now()+864e5));S.sheet.month='';save('sheet',1);location.hash='#set';setTimeout(()=>$('#f-month')?.focus(),50);toast('次のボスを決めよう')}});
-$('#v-home').addEventListener('input',e=>{if(e.target.id==='w-in'){wdraft[WIZ[wstep].k]=e.target.value;document.querySelectorAll('.wiz .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.ex===e.target.value))}});
-$('#v-home').addEventListener('submit',e=>{e.preventDefault();const v=$('#w-new').value.trim();if(!v)return;const k=WIZ[wstep].k,a=String(wdraft[k]||'').split('\n').filter(Boolean);if(!a.includes(v))a.push(v);wdraft[k]=a.join('\n');renderWizard();$('#w-new').focus()});
+/* ---- スワイプ ---- */
+let drag=null,busy=false;
+function stamps(c,dx){c.querySelector('.stamp.y').style.opacity=Math.max(0,Math.min(1,dx/90));c.querySelector('.stamp.n').style.opacity=Math.max(0,Math.min(1,-dx/90))}
+function fly(yes){if(busy)return;const c=$('.card.front');if(!c)return;busy=true;stamps(c,yes?120:-120);
+ c.style.transition='transform .32s ease-in,opacity .32s';c.style.transform=`translate(${yes?1:-1}${Math.round(innerWidth*.9)}px,40px) rotate(${yes?24:-24}deg)`;c.style.opacity='0';
+ setTimeout(()=>{busy=false;commit(yes)},300)}
+$('#v-home').addEventListener('pointerdown',e=>{const c=e.target.closest('.card.front');if(!c||busy||e.target.closest('input,button'))return;drag={c,x:e.clientX,y:e.clientY,dx:0,id:e.pointerId};c.style.transition='none'});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;drag.dx=e.clientX-drag.x;const dy=(e.clientY-drag.y)*.25;
+ if(Math.abs(drag.dx)>6&&!drag.cap){drag.cap=1;try{drag.c.setPointerCapture(e.pointerId)}catch(_){}}
+ drag.c.style.transform=`translate(${drag.dx}px,${dy}px) rotate(${drag.dx/16}deg)`;stamps(drag.c,drag.dx)});
+const end=e=>{if(!drag||e.pointerId!==drag.id)return;const{c,dx}=drag;drag=null;if(Math.abs(dx)>90){fly(dx>0)}else{c.style.transition='transform .3s ease';c.style.transform='';stamps(c,0)}};
+addEventListener('pointerup',end);addEventListener('pointercancel',end);
+addEventListener('keydown',e=>{if($('#v-home').hidden||e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')fly(true);if(e.key==='ArrowLeft')fly(false)});
+
+function commit(yes){const c=deck[0];if(!c)return;
+ if(c.type==='quest'){const d=day();if(yes){d.quests[c.i].done=true;saveDay();const g=goal();toast(d.quests.every(x=>x.done)?'今日は全部できた':g.left?'あと'+g.left+'回':'目標達成！')}else later.push(c.i)}
+ else if(c.type==='am'){if(yes){day().ping.am='やる';saveDay()}else{day().ping.am='-';saveDay()}}
+ else if(c.type==='ask'){day().ping[c.a.id]=yes?'はい':'いいえ';saveDay()}
+ else if(c.type==='pick'){const s=WIZ[wstep];s.ex=s.ex.filter(x=>x!==c.t);
+  if(yes){if(!s.multi){wdraft[s.k]=c.t;return nextStep()}const a=String(wdraft.levers||'').split('\n').filter(Boolean);if(!a.includes(c.t))a.push(c.t);wdraft.levers=a.join('\n')}}
+ else if(c.type==='write'){const s=WIZ[wstep],v=($('#w-in')?.value||'').trim();
+  if(s.multi){if(!yes){s.ex=ORIG[wstep].slice();wdraft.levers='';renderHome();return}
+   if(v){const a=String(wdraft.levers||'').split('\n').filter(Boolean);a.push(v);wdraft.levers=a.join('\n')}return finish()}
+  if(yes&&v)wdraft[s.k]=v;return nextStep()}
+ renderHome()}
+const ORIG=WIZ.map(w=>w.ex.slice()),WIZ_LEVERS=ORIG[3];
+function nextStep(){wstep++;renderHome()}
+function finish(){Object.assign(S.sheet,wdraft,{setup:true,bossStart:today(),bossHP:S.sheet.bossHP||30});save('sheet',1);const d=day();d.quests=levers().map(t=>({t,done:false}));d.seeded=true;saveDay();toast('はじめよう');renderHome()}
+$('#v-home').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.id==='yes')fly(true);else if(t.id==='no')fly(false);
+ else if(t.id==='back'){wstep--;WIZ[wstep].ex=ORIG[wstep].slice();renderHome()}
+ else if(t.id==='again'){later=[];renderHome()}
+ else if(t.id==='nextgoal'){S.sheet.bossStart=ymd(new Date(Date.now()+864e5));S.sheet.month='';save('sheet',1);location.hash='#set';setTimeout(()=>$('#f-month')?.focus(),60)}});
+$('#v-home').addEventListener('keydown',e=>{if(e.target.id==='w-in'&&e.key==='Enter'){e.preventDefault();fly(true)}});
+
+/* ---- 記録 ---- */
+function renderLog(){const endD=new Date(),start=new Date(endD);start.setDate(endD.getDate()-endD.getDay()-77);
+ const cells=[];for(let i=0;i<84;i++){const c=new Date(start);c.setDate(start.getDate()+i);const k=ymd(c);cells.push(`<i data-v="${Math.min(3,doneOn(k))}" class="${k>today()?'fut':''} ${k===today()?'now':''}" title="${k}：${doneOn(k)}個"></i>`)}
+ let dn=0,tot=0;for(let i=0;i<7;i++){const c=new Date();c.setDate(c.getDate()-i);const q=S.days[ymd(c)]?.quests||[];tot+=q.length;dn+=q.filter(x=>x.done).length}
+ const yes=v=>v==='はい'||v==='望む人生へ',dir=Object.values(S.days).map(x=>x.ping?.p3).filter(v=>v&&v!=='-'),alive=Object.values(S.days).map(x=>x.ping?.p6).filter(Boolean),av=alive.filter(v=>v==='はい'||+v>=4).length;
+ $('#v-log').innerHTML=`<div class="stats"><div class="stat glass"><b>${streak()}</b><span>連続日数</span></div><div class="stat glass"><b>${tot?Math.round(dn/tot*100)+'%':'—'}</b><span>7日の達成率</span></div><div class="stat glass"><b>${dir.length?Math.round(dir.filter(yes).length/dir.length*100)+'%':'—'}</b><span>望む人生へ</span></div></div>
+  <div class="sec glass"><h3>12週間</h3><div class="cal">${cells.join('')}</div><p class="note" style="margin-top:10px">色が濃いほど、その日にできたことが多い。</p></div>
+  <div class="sec glass"><h3>生きてる感じがした日</h3><p style="font-size:28px;font-weight:900">${alive.length?av+' / '+alive.length+' 日':'—'}</p><p class="note">21:00の問いに「はい」と答えた日。</p></div>`}
+
 /* ---- 設定 ---- */
-function renderSet(){const sc=score(),lv=levers();
- $('#v-set').innerHTML=`<div class="set"><div>
-  <h2>ゲーム設定</h2><p class="note" style="margin-bottom:14px">ひとことで十分。変えたくなったら変えればいい。</p>
-  <div class="field"><label for="f-anti">負けたら（なりたくない自分）</label><input type="text" id="f-anti" data-f="anti"></div>
-  <div class="field"><label for="f-vision">勝利条件（なりたい自分）</label><input type="text" id="f-vision" data-f="vision"></div>
-  <div class="field"><label for="f-month">今月のボス</label><input type="text" id="f-month" data-f="month"></div>
-  <div class="field"><label for="f-hp">ボスHP<small>クエスト1つで1ダメージ</small></label><input type="number" id="f-hp" min="5" max="500" value="${sc.max}" style="max-width:120px"></div>
-  <div class="field"><label for="f-year">1年ミッション<small>任意</small></label><input type="text" id="f-year" data-f="year"></div>
-  <div class="field"><label for="f-rules">ルール：犠牲にしないもの<small>任意</small></label><input type="text" id="f-rules" data-f="rules"></div>
- </div><div>
-  <div class="panel"><h3>毎日のクエスト</h3><p class="note">明日の朝からここに並んだものが出る。2〜3個がちょうどいい。</p>
-   <ul class="quests">${lv.map((x,i)=>`<li><span class="qbtn" style="cursor:default"><span>${esc(x)}</span></span><button class="x" data-rm="${i}" aria-label="削除">×</button></li>`).join('')}</ul>
-   <div class="chips" style="margin-top:12px">${WIZ[3].ex.filter(x=>!lv.includes(x)).map(x=>`<button class="chip" data-addq="${esc(x)}">＋ ${esc(x)}</button>`).join('')}</div>
-   <form class="row" id="f-add" style="margin-top:10px"><input type="text" id="f-new" placeholder="自分で追加" autocomplete="off"><button class="b ghost">追加</button></form></div>
-  <div class="panel" style="margin-top:14px"><h3>問いの時間をスマホに通知</h3><p class="note" style="margin:4px 0 10px">11時〜21時の問いを、毎日の通知つき予定にしたカレンダー用ファイル。</p>
-   <button class="b" id="ics" ${dl?'':'hidden'}>カレンダー用ファイルを保存</button><p class="note" id="icsno" ${dl?'hidden':''}>ここではファイル保存が使えません。11:00 / 13:30 / 15:15 / 17:00 / 19:30 / 21:00 にリマインダーを入れて、このページを開いてください。</p></div>
- </div></div>
- <details class="deep"><summary>時間がある日に：深掘りの問い（任意）</summary><p class="note" style="margin-top:6px">元の「1日リセット」から選んだ問い。全部やらなくていい。刺さったものだけ。1つ5XP。</p>
-  <div class="qs">${DEEP.map(x=>x.g?`<p class="group">${x.g}</p>`:`<div class="qq"><label for="a-${x.id}">${x.q}</label><textarea id="a-${x.id}" data-a="${x.id}"></textarea></div>`).join('')}</div></details>`;
- for(const k of['anti','vision','month','year','rules'])$('#f-'+k).value=S.sheet[k]||'';
- for(const x of DEEP)if(x.id)$('#a-'+x.id).value=S.answers[x.id]||''}
+function renderSet(){const lv=levers(),g=goal();
+ $('#v-set').innerHTML=`<div class="sec glass"><h3>目標</h3>
+  <label class="fld"><span>なりたくない自分</span><input type="text" id="f-anti" data-f="anti"></label>
+  <label class="fld"><span>なりたい自分</span><input type="text" id="f-vision" data-f="vision"></label>
+  <label class="fld"><span>今月の目標</span><input type="text" id="f-month" data-f="month"></label>
+  <label class="fld" style="margin:0"><span>達成までの回数（1日やるごとに1回）</span><input type="number" id="f-hp" min="5" max="500" value="${g.max}" style="max-width:120px"></label></div>
+ <div class="sec glass"><h3>毎日やること</h3><ul class="list">${lv.map((x,i)=>`<li><span>${esc(x)}</span><button class="x" data-rm="${i}" aria-label="削除">×</button></li>`).join('')||'<li class="note">まだありません</li>'}</ul>
+  <div class="chips">${WIZ_LEVERS.filter(x=>!lv.includes(x)).map(x=>`<button data-addq="${esc(x)}">＋ ${esc(x)}</button>`).join('')}</div>
+  <form class="addrow" id="f-add"><input type="text" id="f-new" placeholder="自分で追加" autocomplete="off" class="fld"><button>追加</button></form>
+  <p class="note" style="margin-top:8px">変更は明日のカードから反映されます。</p></div>
+ <div class="sec glass"><h3>問いの通知</h3><p class="note">11:00〜21:00に1日6回。スマホのカレンダーに入れておくと、通知からすぐ開けます。</p>
+  <button class="btn" id="ics" ${dl?'':'hidden'} style="margin-top:10px">カレンダーに追加するファイル</button><p class="note" id="icsno" ${dl?'hidden':''} style="margin-top:8px">ここではファイル保存が使えません。11:00 / 13:30 / 15:15 / 17:00 / 19:30 / 21:00 にリマインダーを。</p></div>
+ <div class="sec glass"><details><summary>じっくり考えたい日に</summary>${DEEP.map(x=>`<div class="q"><label for="a-${x.id}">${x.q}</label><textarea id="a-${x.id}" data-a="${x.id}"></textarea></div>`).join('')}</details></div>`;
+ for(const k of['anti','vision','month'])$('#f-'+k).value=S.sheet[k]||'';
+ for(const x of DEEP)$('#a-'+x.id).value=S.answers[x.id]||''}
 const setLevers=a=>{S.sheet.levers=a.join('\n');save('sheet',1);renderSet()};
 $('#v-set').addEventListener('input',e=>{const t=e.target;if(t.dataset.f){S.sheet[t.dataset.f]=t.value;if(t.dataset.f==='month'&&!S.sheet.bossStart)S.sheet.bossStart=today();save('sheet')}if(t.dataset.a){S.answers[t.dataset.a]=t.value;save('answers')}});
-$('#v-set').addEventListener('change',e=>{if(e.target.id==='f-hp'){S.sheet.bossHP=Math.max(5,+e.target.value||40);save('sheet',1)}});
+$('#v-set').addEventListener('change',e=>{if(e.target.id==='f-hp'){S.sheet.bossHP=Math.max(5,+e.target.value||30);save('sheet',1)}});
 $('#v-set').addEventListener('submit',e=>{e.preventDefault();const v=$('#f-new').value.trim();if(v)setLevers([...levers(),v])});
 $('#v-set').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.rm!=null){const a=levers();a.splice(+t.dataset.rm,1);setLevers(a)}
- if(t.dataset.addq){setLevers([...levers(),t.dataset.addq])}
+ if(t.dataset.addq)setLevers([...levers(),t.dataset.addq]);
  if(t.id==='ics'&&dl){const d=today().replace(/-/g,''),st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',ix=s=>s.replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m);
-  const ev=ASKS.filter(x=>x.id!=='am').map(x=>['BEGIN:VEVENT','UID:reset-quest-'+x.id+'-'+d,'DTSTAMP:'+st,'DTSTART:'+d+'T'+x.t.replace(':','')+'00','DURATION:PT5M','RRULE:FREQ=DAILY','SUMMARY:'+ix(x.q()),'DESCRIPTION:'+ix('リセット・クエストを開いてタップで答える'),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ix(x.q()),'TRIGGER:PT0M','END:VALARM','END:VEVENT'].join('\r\n'));
+  const ev=ASKS.map(x=>['BEGIN:VEVENT','UID:reset-quest-'+x.id+'-'+d,'DTSTAMP:'+st,'DTSTART:'+d+'T'+x.t.replace(':','')+'00','DURATION:PT5M','RRULE:FREQ=DAILY','SUMMARY:'+ix(x.q),'DESCRIPTION:'+ix('リセット・クエストを開いてスワイプで答える'),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ix(x.q),'TRIGGER:PT0M','END:VALARM','END:VEVENT'].join('\r\n'));
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//reset-quest//JA','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n');
   try{const r=await dl.save({filename:'reset-quest.ics',data:new Blob([ics],{type:'text/calendar'})});if(r.status==='saved')toast('保存しました')}catch(err){if(err&&err.code==='unavailable'){t.hidden=true;$('#icsno').hidden=false}}}});
-
-/* ---- ログ ---- */
-let sel=null;
-function renderLog(){sel=sel||today();const end=new Date(),start=new Date(end);start.setDate(end.getDate()-end.getDay()-77);
- const cells=[];for(let i=0;i<84;i++){const c=new Date(start);c.setDate(start.getDate()+i);const k=ymd(c),n=doneOn(k);cells.push(`<button data-d="${k}" data-v="${Math.min(3,n)}" class="${k===sel?'sel':''} ${k>today()?'fut':''}" aria-label="${k} ${n}個完了" title="${k}：${n}個完了"></button>`)}
- const d=S.days[sel]||{quests:[],ping:{}},answered=ASKS.filter(x=>d.ping?.[x.id]);
- const last=[];for(let i=13;i>=0;i--){const c=new Date();c.setDate(c.getDate()-i);last.push(+(S.days[ymd(c)]?.ping?.p6)||0)}
- const dir=Object.values(S.days).map(x=>x.ping?.p3).filter(Boolean),good=dir.filter(x=>x==='望む人生へ').length;
- $('#v-log').innerHTML=`<div class="cols"><div><h2>12週間の記録</h2><p class="note" style="margin-bottom:12px">クエストをこなした日がつながっていく。日をタップで中身。</p>
-  <div class="cal">${cells.join('')}</div>
-  <div class="legend">少<i style="background:var(--line)"></i><i style="background:color-mix(in srgb,var(--ai) 35%,var(--bg))"></i><i style="background:color-mix(in srgb,var(--ai) 65%,var(--bg))"></i><i style="background:var(--ai)"></i>多</div>
-  <div class="panel" style="margin-top:18px"><h3>${esc(sel)}</h3>
-   ${(d.quests||[]).map(q=>`<div class="entry"><p>${esc(q.t)}</p><b style="color:${q.done?'var(--ai)':'var(--muted)'}">${q.done?'完了':'—'}</b></div>`).join('')||'<p class="note">クエストの記録なし</p>'}
-   ${answered.map(x=>`<div class="entry"><p class="note">${x.t} · ${esc(x.q())}</p><b>${esc(d.ping[x.id])}</b></div>`).join('')}
-  </div></div>
-  <div><div class="panel"><h3>生きてた度（直近14日）</h3><p class="note">21:00の答え。高い日に何をしていたかを見る。</p>
-   <div class="life">${last.map(v=>`<i style="height:${v/5*100}%;opacity:${v?1:.25}" title="${v||'未回答'}"></i>`).join('')}</div><div class="ends"><span>14日前</span><span>今日</span></div></div>
-  <div class="panel" style="margin-top:14px"><h3>向かっている方向</h3><p style="margin-top:6px"><b style="font:400 30px 'Dela Gothic One',sans-serif">${dir.length?Math.round(good/dir.length*100)+'%':'—'}</b> <span class="note">15:15に「望む人生へ」と答えた割合（${dir.length}回中）</span></p></div></div></div>`}
-$('#v-log').addEventListener('click',e=>{const k=e.target.dataset.d;if(k){sel=k;renderLog()}});
 
 /* ---- 画面切替 ---- */
 const VIEWS={home:renderHome,log:renderLog,set:renderSet};
 function route(){const v=(location.hash||'#home').slice(1),name=VIEWS[v]?v:'home';for(const k in VIEWS)$('#v-'+k).hidden=k!==name;
- document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+name?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));VIEWS[name]()}
+ document.querySelectorAll('.tabs a').forEach(a=>a.getAttribute('href')==='#'+name?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));VIEWS[name]()}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
-let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#v-home').hidden&&isSetup())renderHome()});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
 
 loadLocal();route();
 
@@ -364,11 +306,11 @@ loadLocal();route();
   const c='data/users/'+id;
   const timer=new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),10000));
   const snap=await Promise.race([d.collection(c).get(),timer]);
-  db=d;col=c;$('#mode').textContent='あなた専用に保存';
+  db=d;col=c;$('#mode').textContent='あなた専用に保存されています';
   if(snap.empty){for(const k of LS.keys())save(k,1);return}
   S.sheet={};S.answers={};S.days={};
   for(const doc of snap.docs){const v=doc.data()||{};if(doc.id==='sheet')S.sheet=v;else if(doc.id==='answers')S.answers=v;else if(doc.id.startsWith('day-'))S.days[doc.id.slice(4)]=v}
-  const a=document.activeElement;if(!$('.wiz')&&(!a||!/TEXTAREA|INPUT/.test(a.tagName)))route()}
- catch(e){$('#mode').textContent='このブラウザに保存'}})();
+  const a=document.activeElement;if(!a||!/TEXTAREA|INPUT/.test(a.tagName))route()}
+ catch(e){}})();
 }
 </script>
